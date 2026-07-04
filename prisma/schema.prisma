@@ -1,0 +1,75 @@
+// Prisma schema for BMI & Calorie Tracking App
+
+// This file can be used with Prisma ORM for database migrations
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Auth models
+model User {
+  id             Int            @id @default(autoincrement())
+  email          String         @unique
+  password_hash  String
+  created_at     DateTime       @default(now())
+  profile        UserProfile?
+  bmi_logs       BmiLog[]
+  calorie_logs   CalorieLog[]
+  refresh_tokens RefreshToken[]
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  token      String   @unique
+  created_at DateTime @default(now())
+  revoked    Boolean  @default(false)
+}
+
+model UserProfile {
+  id             Int      @id @default(autoincrement())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         Int      @unique
+  age            Int?
+  gender         String?
+  height_cm      Decimal?
+  weight_kg      Decimal?
+  activity_level String?
+}
+
+// BMI tracking models
+model BmiLog {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  bmi         Decimal
+  category    String
+  weight_kg   Decimal
+  height_cm   Decimal
+  recorded_at DateTime @default(now())
+
+  @@index([userId, recorded_at], name: "idx_bmi_logs_user_date")
+}
+
+// Calorie tracking models
+model CalorieLog {
+  id          Int      @id @default(autoincrement())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  food_item   String
+  calories    Decimal
+  protein_g   Decimal?
+  carbs_g     Decimal?
+  fat_g       Decimal?
+  source      String // 'manual', 'openfoodfacts', 'image_recognition'
+  barcode     String?
+  recorded_at DateTime @default(now())
+
+  @@index([userId, recorded_at], name: "idx_calorie_logs_user_date")
+  @@index([food_item], name: "idx_calorie_logs_food_item")
+}
