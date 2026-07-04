@@ -130,7 +130,7 @@ bmi-calorie-tracker/
 
 1. **Clone the repository:**
 ```bash
-git clone https://github.com/your-username/bmi-calorie-tracker.git
+git clone https://github.com/abodoraib/bmi-calorie-tracker.git
 cd bmi-calorie-tracker
 ```
 
