@@ -1,5 +1,5 @@
 // src/components/unified/UnifiedLayout.tsx
-// Mobile-first unified layout for BMI and Calorie_tracker
+// Mobile-first unified layout for BMI and Calorie tracker
 
 import React, { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';

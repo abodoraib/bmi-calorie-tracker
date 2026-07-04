@@ -1,48 +1,64 @@
 {
-  "name": "nutrition-analyzer",
+  "name": "bmi-calorie-tracker",
   "version": "1.0.0",
-  "description": "Backend API for nutrition image analysis",
+  "description": "Mobile-first BMI calculator and calorie tracking PWA with backend API",
   "type": "module",
   "scripts": {
-    "build": "tsc --project tsconfig.json",
-    "start": "node dist/app.js",
-    "dev": "nodemon --watch src --ext ts --exec tsx src/app.ts",
+    "dev": "vite",
+    "dev:server": "tsx src/server.ts",
+    "build": "vite build",
+    "build:server": "tsc --project tsconfig.server.json",
+    "preview": "vite preview",
     "type-check": "tsc --noEmit",
-    "lint": "eslint src --ext .ts,.tsx",
-    "db:migrate": "prisma migrate dev",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio"
+    "lint": "eslint src --ext .ts,.tsx --fix"
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",
     "@prisma/adapter-libsql": "^7.8.0",
     "@prisma/client": "^7.8.0",
-    "@types/multer": "^1.4.11",
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
     "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.0",
     "prisma": "^7.8.0",
-    "uuid": "^11.0.3"
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.22.0",
+    "uuid": "^9.0.1"
   },
   "devDependencies": {
     "@prisma/internals": "^7.8.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/multer": "^1.4.11",
     "@types/node": "^20.10.0",
-    "@typescript-eslint/eslint-plugin": "^8.0.0",
-    "@typescript-eslint/parser": "^8.0.0",
-    "dotenv": "^17.4.2",
-    "eslint": "^9.0.0",
-    "nodemon": "^3.1.14",
-    "ts-node": "^10.9.2",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "@types/uuid": "^9.0.7",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.17",
+    "postcss": "^8.4.33",
+    "prisma": "^7.8.0",
+    "tailwindcss": "^3.4.1",
     "tsx": "^4.23.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
   },
   "engines": {
     "node": ">=18.0.0"
   },
-  "main": "postcss.config.js",
-  "keywords": [],
+  "keywords": [
+    "bmi",
+    "calorie-tracker",
+    "nutrition",
+    "health",
+    "mobile-first",
+    "pwa"
+  ],
   "author": "",
   "license": "ISC"
 }
