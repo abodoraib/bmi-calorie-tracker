@@ -1,7 +1,6 @@
 // src/components/unified/DashboardStats.tsx
 // Mobile-first dashboard statistics component
 
-import React from 'react';
 
 interface DashboardStatsProps {
   profile: {

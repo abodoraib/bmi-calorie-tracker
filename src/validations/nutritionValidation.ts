@@ -5,7 +5,7 @@ import { Request, Response, NextFunction } from 'express';
 
 export interface ImageAnalysisRequest extends Request {
   file?: Express.Multer.File;
-  body?: {
+  body: {
     image?: string;
   };
 }
@@ -45,7 +45,7 @@ export function validateBase64Image(image: string): { valid: boolean; error?: st
     }
     
     return { valid: true };
-  } catch (error) {
+  } catch {
     return { valid: false, error: 'Failed to decode image data' };
   }
 }

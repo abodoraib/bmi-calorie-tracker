@@ -57,7 +57,7 @@ export async function fetchFoodByBarcode(barcode: string): Promise<FoodData> {
       throw new Error(`API error: ${response.status} ${response.statusText}`);
     }
 
-    const data: OpenFoodFactsResponse = await response.json();
+    const data = (await response.json()) as OpenFoodFactsResponse;
 
     if (data.status !== 1) {
       throw {
@@ -97,7 +97,7 @@ export async function fetchFoodByBarcode(barcode: string): Promise<FoodData> {
     if (error instanceof Error) {
       throw error;
     }
-    if (error && 'code' in error) {
+    if (typeof error === 'object' && error !== null && 'code' in error) {
       throw error as OpenFoodFactsError;
     }
     throw new Error('An unexpected error occurred while fetching food data');

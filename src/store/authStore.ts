@@ -2,7 +2,7 @@
 // Redux Toolkit store for authentication state management
 
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { AuthState, User, UserProfile, AuthResponse } from '../types/index.js';
+import { AuthState, UserProfile, AuthResponse } from '../types/index.js';
 
 // Async thunks for auth operations
 export const loginThunk = createAsyncThunk<
@@ -24,7 +24,7 @@ export const loginThunk = createAsyncThunk<
     }
 
     return data.data;
-  } catch (error) {
+  } catch {
     return rejectWithValue('Network error');
   }
 });
@@ -48,7 +48,7 @@ export const registerThunk = createAsyncThunk<
     }
 
     return data.data;
-  } catch (error) {
+  } catch {
     return rejectWithValue('Network error');
   }
 });
@@ -70,7 +70,7 @@ export const validateSessionThunk = createAsyncThunk<
     }
 
     return data.data;
-  } catch (error) {
+  } catch {
     return rejectWithValue('Network error');
   }
 });
@@ -94,7 +94,7 @@ export const refreshTokensThunk = createAsyncThunk<
     }
 
     return data.data;
-  } catch (error) {
+  } catch {
     return rejectWithValue('Network error');
   }
 });

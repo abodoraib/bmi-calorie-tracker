@@ -1,7 +1,6 @@
 // src/App.tsx
 // Main application with unified mobile-first layout
 
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import UnifiedLayout from './components/unified/UnifiedLayout';
 import Dashboard from './components/unified/Dashboard';

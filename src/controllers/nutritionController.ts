@@ -1,12 +1,12 @@
 // src/controllers/nutritionController.ts
 // Nutrition image analysis controller
 
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { decodeBase64, validateImage, parseVisionResponse, parseVisionResponseFallback } from '../services/visionService.js';
-import { upload } from '../middleware/upload.js';
+import { decodeBase64, validateImage } from '../services/visionService.js';
+import { AuthRequest } from '../middleware/authMiddleware.js';
 
-interface ImageAnalysisRequest extends Request {
+interface ImageAnalysisRequest extends AuthRequest {
   file?: Express.Multer.File;
 }
 
@@ -97,7 +97,7 @@ export const analyzeImage = async (req: Request, res: Response): Promise<void> =
 /**
  * Send image to vision model (placeholder implementation)
  */
-async function sendToVisionModel(imageBuffer: Buffer, fileName: string): Promise<string> {
+async function sendToVisionModel(_imageBuffer: Buffer, _fileName: string): Promise<string> {
   // This would call your vision API (LLaVA, Google Vision, OpenAI, etc.)
   
   // Example: Google Vision API
@@ -257,7 +257,7 @@ export function parseVisionResponseFallback(
     
     if (jsonMatch) {
       const partialJson = jsonMatch[0];
-      const parsed = JSON.parse(partialJson);
+      JSON.parse(partialJson);
       
       return {
         success: true,
@@ -266,7 +266,7 @@ export function parseVisionResponseFallback(
         originalResponse: partialJson,
       };
     }
-  } catch (innerError) {
+  } catch {
     // Continue to error response
   }
 

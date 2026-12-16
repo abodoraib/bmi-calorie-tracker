@@ -3,7 +3,7 @@
 A comprehensive nutrition tracking application with BMI calculation, calorie logging, and weight trend analysis. Features a mobile-first progressive web app built with React, TypeScript, and Tailwind CSS.
 
 [![License](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node->=18.0.0-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node->=20.19.0-green.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/typescript-%233178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/react-%2320232a.svg?logo=react&logoColor=%2361DAFB)](https://react.dev/)
 [![Tailwind](https://img.shields.io/badge/Tailwind-%2338B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
@@ -53,16 +53,24 @@ A comprehensive nutrition tracking application with BMI calculation, calorie log
 ## 🛠 Tech Stack
 
 ### Frontend
-- **React 18** - UI framework with hooks
+- **React 19** - UI framework with hooks
 - **TypeScript** - Type-safe development
-- **Tailwind CSS** - Utility-first styling
+- **Tailwind CSS 4** - Utility-first styling
 - **Vite** - Fast build tool and dev server
 - **React Router** - Client-side routing
+- **Zustand / Redux Toolkit** - State management
+
+### Backend
+- **Express 5** - HTTP server and API routes
+- **Prisma 7** - ORM with libSQL/SQLite driver adapter
+- **JWT (jsonwebtoken)** - Authentication with refresh-token rotation
+- **Multer** - Image uploads for nutrition analysis
 
 ### Development Tools
 - **TypeScript** - Type-safe development
 - **Vite** - Fast build tool and dev server
 - **Tailwind CSS** - Utility-first styling
+- **ESLint 9** - Flat-config linting for TypeScript and React
 
 ## 📁 Project Structure
 
@@ -80,14 +88,24 @@ bmi-calorie-tracker/
 │   │       ├── CalorieLogList.tsx     # Log list with filters
 │   │       ├── DashboardStats.tsx     # Dashboard statistics
 │   │       └── WeightTrendChart.tsx   # Weight trend visualization
+│   ├── api/                  # API client + auth routes
+│   ├── controllers/          # Request handlers (calorie, nutrition)
+│   ├── routes/               # Express route definitions
+│   ├── services/             # Business logic (auth, calorie, vision)
+│   ├── middleware/           # JWT auth + file upload middleware
+│   ├── lib/                  # Auth, Prisma DB, BMI engine, OpenFoodFacts
+│   ├── store/                # Zustand + Redux Toolkit auth stores
+│   ├── types/                # Shared TypeScript types
 │   ├── index.tsx             # React app entry point
-│   └── App.tsx               # Main application component
+│   ├── App.tsx               # Main application component
+│   └── server.ts             # Express server entry point
+├── prisma/                   # Schema, migrations, dev database
 ├── index.html                # HTML template
 ├── package.json
 ├── postcss.config.js
-├── tailwind.config.js
+├── eslint.config.mjs         # ESLint 9 flat configuration
 ├── tsconfig.json
-├── vite.config.ts            # Vite configuration
+├── vite.config.ts            # Vite configuration (dev proxy → :3001)
 └── README.md
 ```
 
@@ -108,20 +126,41 @@ npm install
 
 ### Development Mode
 
+Start the frontend (Vite dev server with `/api` proxy to the backend):
+
 ```bash
 npm run dev
 ```
 
-The application will start on `http://localhost:5173`
+In a second terminal, start the backend API server:
+
+```bash
+npm run dev:server
+```
+
+The frontend runs on `http://localhost:5173` and the API on `http://localhost:3001`
+(configure via `PORT` in `.env`, see `.env.example`).
+
+### API Endpoints
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/validate`, `POST /api/auth/refresh`, `POST /api/auth/logout`
+- `GET /api/calorie/logs`, `POST /api/calorie/logs`, `GET /api/calorie/summary`, `DELETE /api/calorie/logs/:id`
+- `POST /api/nutrition/analyze-image` (multipart or base64 image)
+- `GET /api/profile` (JWT protected), `GET /health`
 
 ### Production Build
 
-1. **Build the application:**
+1. **Build the frontend:**
 ```bash
 npm run build
 ```
 
-2. **Preview the production build:**
+2. **Build the backend:**
+```bash
+npm run build:server
+```
+
+3. **Preview the production build:**
 ```bash
 npm run preview
 ```

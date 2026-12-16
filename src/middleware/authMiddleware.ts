@@ -2,6 +2,7 @@
 // Express middleware for protecting routes with JWT
 
 import { Request, Response, NextFunction } from 'express';
+import { verifyToken } from '../lib/auth.js';
 
 export interface AuthRequest extends Request {
   user?: {
@@ -15,24 +16,23 @@ export const authenticate = (
   res: Response,
   next: NextFunction
 ): void => {
-  try {
-    const authHeader = req.headers.authorization;
-    
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      res.status(401).json({ error: 'No token provided' });
-      return;
-    }
+  const authHeader = req.headers.authorization;
 
-    const token = authHeader.substring(7);
-    
-    // In production, verify JWT token
-    // const payload = verifyToken(token);
-    
-    req.user = { userId: 1, email: 'user@example.com' };
-    next();
-  } catch (error) {
-    res.status(401).json({ error: 'Authentication failed' });
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'No token provided' });
+    return;
   }
+
+  const token = authHeader.substring(7);
+  const payload = verifyToken(token);
+
+  if (!payload) {
+    res.status(401).json({ error: 'Invalid or expired token' });
+    return;
+  }
+
+  req.user = { userId: payload.userId, email: payload.email };
+  next();
 };
 
 export const authenticateOptional = (
@@ -40,18 +40,19 @@ export const authenticateOptional = (
   res: Response,
   next: NextFunction
 ): void => {
-  try {
-    const authHeader = req.headers.authorization;
-    
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      next();
-      return;
-    }
+  const authHeader = req.headers.authorization;
 
-    const token = authHeader.substring(7);
-    req.user = { userId: 1, email: 'user@example.com' };
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
     next();
-  } catch (error) {
-    next();
+    return;
   }
+
+  const token = authHeader.substring(7);
+  const payload = verifyToken(token);
+
+  if (payload) {
+    req.user = { userId: payload.userId, email: payload.email };
+  }
+
+  next();
 };

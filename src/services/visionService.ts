@@ -1,9 +1,13 @@
 // src/services/visionService.ts
 // Vision model integration and image processing utilities
 
-import { readFileSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import { writeFileSync, mkdirSync } from 'fs';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 import { v4 as uuidv4 } from 'uuid';
+
+// ESM-safe __dirname
+const currentDir = dirname(fileURLToPath(import.meta.url));
 
 /**
  * Decode base64 image string to Buffer
@@ -53,10 +57,11 @@ export function validateImage(buffer: Buffer): boolean {
  * Save image buffer to file (for debugging/audit)
  */
 export function saveImage(buffer: Buffer, filename?: string): string {
-  const uploadDir = join(__dirname, '../../uploads');
+  const uploadDir = join(currentDir, '../../uploads');
   const safeFilename = filename || `food-${uuidv4()}.jpg`;
   
   try {
+    mkdirSync(uploadDir, { recursive: true });
     writeFileSync(join(uploadDir, safeFilename), buffer);
     return safeFilename;
   } catch (error) {
@@ -140,7 +145,7 @@ export function prepareImageForVision(imageBuffer: Buffer): Buffer {
 /**
  * Mock vision model call (for development/testing)
  */
-export async function mockVisionModelCall(imageBuffer: Buffer, fileName: string): Promise<string> {
+export async function mockVisionModelCall(_imageBuffer: Buffer, _fileName: string): Promise<string> {
   // This simulates a vision model response
   return JSON.stringify({
     items: [

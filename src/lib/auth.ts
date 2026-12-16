@@ -3,10 +3,11 @@
 
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { UserProfile } from '../types/index.js';
+import type { SignOptions } from 'jsonwebtoken';
+import { v4 as uuidv4 } from 'uuid';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
-const JWT_EXPIRY = process.env.JWT_EXPIRY || '7d';
+const JWT_EXPIRY = (process.env.JWT_EXPIRY || '7d') as SignOptions['expiresIn'];
 const SALT_ROUNDS = 10;
 
 /**
@@ -41,7 +42,7 @@ export function verifyToken(token: string): { userId: number; email: string } | 
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { userId: number; email: string };
     return payload;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -51,7 +52,9 @@ export function verifyToken(token: string): { userId: number; email: string } | 
  */
 export function generateRefreshToken(userId: number): string {
   return jwt.sign(
-    { userId },
+    // jti makes each refresh token unique even when generated in the
+    // same second for the same user (token column is @unique)
+    { userId, jti: uuidv4() },
     JWT_SECRET,
     { expiresIn: '30d' }
   );

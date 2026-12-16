@@ -3,7 +3,7 @@
 
 import prisma from '../lib/db.js';
 import { hashPassword, verifyPassword, generateToken, generateRefreshToken, verifyToken } from '../lib/auth.js';
-import { RegisterCredentials, LoginCredentials, AuthResponse, UserProfile } from '../types/index.js';
+import { RegisterCredentials, LoginCredentials, AuthResponse } from '../types/index.js';
 import { Prisma } from '@prisma/client';
 
 /**
@@ -27,13 +27,24 @@ export async function register(credentials: RegisterCredentials): Promise<AuthRe
     const hashedPassword = await hashPassword(password);
 
     // Create user and profile in transaction
+    // Map camelCase profile fields to Prisma snake_case columns
     const user = await prisma.user.create({
       data: {
         email,
         password_hash: hashedPassword,
-        profile: {
-          create: profile,
-        },
+        ...(profile
+          ? {
+              profile: {
+                create: {
+                  age: profile.age,
+                  gender: profile.gender,
+                  height_cm: profile.heightCm,
+                  weight_kg: profile.weightKg,
+                  activity_level: profile.activityLevel,
+                },
+              },
+            }
+          : {}),
       },
       select: {
         id: true,
@@ -71,58 +82,54 @@ export async function register(credentials: RegisterCredentials): Promise<AuthRe
  * Returns auth tokens on successful login
  */
 export async function login(credentials: LoginCredentials): Promise<AuthResponse> {
-  try {
-    const { email, password } = credentials;
+  const { email, password } = credentials;
 
-    // Find user by email with profile
-    const user = await prisma.user.findUnique({
-      where: { email },
-      include: {
-        profile: true,
-      },
-    });
+  // Find user by email with profile
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: {
+      profile: true,
+    },
+  });
 
-    if (!user) {
-      throw new Error('Invalid email or password');
-    }
-
-    // Verify password
-    const isPasswordValid = await verifyPassword(password, user.password_hash);
-
-    if (!isPasswordValid) {
-      throw new Error('Invalid email or password');
-    }
-
-    // Generate tokens
-    const token = generateToken(user.id, user.email);
-    const refreshToken = generateRefreshToken(user.id);
-
-    // Update refresh token in database
-    await prisma.refreshToken.updateMany({
-      where: { userId: user.id },
-      data: {
-        revoked: true, // Revoke old refresh tokens
-      },
-    });
-
-    await prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        token: refreshToken,
-      },
-    });
-
-    return {
-      user: {
-        id: user.id,
-        email: user.email,
-      },
-      token,
-      refreshToken,
-    };
-  } catch (error) {
-    throw error;
+  if (!user) {
+    throw new Error('Invalid email or password');
   }
+
+  // Verify password
+  const isPasswordValid = await verifyPassword(password, user.password_hash);
+
+  if (!isPasswordValid) {
+    throw new Error('Invalid email or password');
+  }
+
+  // Generate tokens
+  const token = generateToken(user.id, user.email);
+  const refreshToken = generateRefreshToken(user.id);
+
+  // Update refresh token in database
+  await prisma.refreshToken.updateMany({
+    where: { userId: user.id },
+    data: {
+      revoked: true, // Revoke old refresh tokens
+    },
+  });
+
+  await prisma.refreshToken.create({
+    data: {
+      userId: user.id,
+      token: refreshToken,
+    },
+  });
+
+  return {
+    user: {
+      id: user.id,
+      email: user.email,
+    },
+    token,
+    refreshToken,
+  };
 }
 
 /**
@@ -155,7 +162,7 @@ export async function validateSession(token: string): Promise<AuthResponse | nul
       },
       token,
     };
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -165,7 +172,10 @@ export async function validateSession(token: string): Promise<AuthResponse | nul
  */
 export async function refreshTokens(refreshToken: string): Promise<AuthResponse | null> {
   try {
-    const payload = jwt.verify(refreshToken, process.env.JWT_SECRET || '') as { userId: number };
+    const payload = verifyToken(refreshToken);
+    if (!payload) {
+      return null;
+    }
 
     // Find refresh token in database
     const storedToken = await prisma.refreshToken.findFirst({
@@ -215,7 +225,7 @@ export async function refreshTokens(refreshToken: string): Promise<AuthResponse 
       token: newToken,
       refreshToken: newRefreshToken,
     };
-  } catch (error) {
+  } catch {
     return null;
   }
 }

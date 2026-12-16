@@ -1,7 +1,7 @@
 // src/components/unified/BMICalculator.tsx
 // Mobile-first BMI calculator component
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 interface BMIResult {
   value: number;

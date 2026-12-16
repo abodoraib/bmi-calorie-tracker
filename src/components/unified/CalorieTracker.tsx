@@ -1,7 +1,7 @@
 // src/components/unified/CalorieTracker.tsx
 // Mobile-first calorie tracker component
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import AddCalorieLogForm from './AddCalorieLogForm';
 import CalorieLogList from './CalorieLogList';
 import CalorieSummary from './CalorieSummary';
@@ -36,7 +36,7 @@ function CalorieTracker({ userId }: { userId: number }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [showSummary, setShowSummary] = useState(true);
+  const [showSummary] = useState(true);
 
   useEffect(() => {
     loadLogs();

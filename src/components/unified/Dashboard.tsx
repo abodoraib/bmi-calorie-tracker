@@ -1,7 +1,7 @@
 // src/components/unified/Dashboard.tsx
 // Mobile-first dashboard component
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardStats from './DashboardStats';
 import WeightTrendChart from './WeightTrendChart';
@@ -81,7 +81,7 @@ function Dashboard() {
       setWeightHistory(updatedHistory);
       localStorage.setItem('weightHistory', JSON.stringify(updatedHistory));
       setError(null);
-    } catch (err) {
+    } catch {
       setError('Failed to add weight entry');
     }
   };
@@ -103,18 +103,19 @@ function Dashboard() {
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to Your Dashboard</h1>
-          <p className="text-lg text-gray-600">Let's set up your profile to calculate your metrics</p>
+          <p className="text-lg text-gray-600">Let&apos;s set up your profile to calculate your metrics</p>
         </div>
         <div className="bg-white rounded-xl shadow-lg p-6">
           <h2 className="text-xl font-semibold text-gray-800 mb-6">Your Profile</h2>
           <form onSubmit={(e) => {
             e.preventDefault();
+            const data = new FormData(e.target as HTMLFormElement);
             const formData = {
-              age: parseFloat((e.target as HTMLFormElement).elements.age.value) || 0,
-              gender: (e.target as HTMLFormElement).elements.gender.value as 'male' | 'female' | 'other',
-              heightCm: parseFloat((e.target as HTMLFormElement).elements.height.value) || 0,
-              weightKg: parseFloat((e.target as HTMLFormElement).elements.weight.value) || 0,
-              activityLevel: (e.target as HTMLFormElement).elements.activity.value,
+              age: parseFloat(String(data.get('age') ?? '')) || 0,
+              gender: String(data.get('gender') ?? '') as 'male' | 'female' | 'other',
+              heightCm: parseFloat(String(data.get('height') ?? '')) || 0,
+              weightKg: parseFloat(String(data.get('weight') ?? '')) || 0,
+              activityLevel: String(data.get('activity') ?? ''),
             };
             handleProfileSubmit(formData);
           }} className="space-y-4">

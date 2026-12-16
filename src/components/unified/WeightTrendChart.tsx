@@ -1,7 +1,6 @@
 // src/components/unified/WeightTrendChart.tsx
 // Mobile-first weight trend visualization
 
-import React from 'react';
 
 interface WeightData {
   date: string;
@@ -14,7 +13,7 @@ interface WeightTrendChartProps {
   heightCm: number;
 }
 
-function WeightTrendChart({ data, heightCm }: WeightTrendChartProps) {
+function WeightTrendChart({ data }: WeightTrendChartProps) {
   if (data.length === 0) {
     return (
       <div className="bg-white rounded-xl shadow-lg p-6">
@@ -32,9 +31,6 @@ function WeightTrendChart({ data, heightCm }: WeightTrendChartProps) {
 
   const minWeight = Math.min(...data.map(d => d.weight));
   const maxWeight = Math.max(...data.map(d => d.weight));
-  const padding = 5;
-  const chartHeight = 200;
-  const chartWidth = 100; // percentage
 
   // Calculate points for SVG polyline
   const points = data.map((entry, index) => {

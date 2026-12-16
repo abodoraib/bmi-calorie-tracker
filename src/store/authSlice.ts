@@ -4,7 +4,7 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { AuthState, User, UserProfile, AuthResponse } from '../types/index.js';
+import { AuthState, UserProfile, AuthResponse } from '../types/index.js';
 
 interface AuthActions {
   setAuth: (state: Partial<AuthState>) => void;
@@ -55,6 +55,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           error: null,
           isAuthenticated: true,
         });
+        
+        if (response.user && response.token) {
+          localStorage.setItem('authToken', response.token);
+          localStorage.setItem('userId', response.user.id.toString());
+        }
       },
 
       logout: () => {

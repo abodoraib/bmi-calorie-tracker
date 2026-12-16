@@ -3,16 +3,27 @@
 
 import multer from 'multer';
 import { v4 as uuidv4 } from 'uuid';
-import { join } from 'path';
+import { dirname, join, extname } from 'path';
+import { fileURLToPath } from 'url';
+import { mkdirSync } from 'fs';
+
+// ESM-safe __dirname
+const currentDir = dirname(fileURLToPath(import.meta.url));
+const uploadDir = join(currentDir, '../uploads');
 
 // Configure storage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadDir = join(__dirname, '../uploads');
-    cb(null, uploadDir);
+    try {
+      mkdirSync(uploadDir, { recursive: true });
+      cb(null, uploadDir);
+    } catch (error) {
+      cb(error as Error, uploadDir);
+    }
   },
   filename: (req, file, cb) => {
-    const uniqueFilename = `${uuidv4()}${file.originalname}`;
+    // Keep the original extension, prefix with a UUID to avoid collisions
+    const uniqueFilename = `${uuidv4()}${extname(file.originalname) || ''}`;
     cb(null, uniqueFilename);
   },
 });
@@ -22,7 +33,7 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Only image files are allowed'), false);
+    cb(new Error('Only image files are allowed'));
   }
 };
 
