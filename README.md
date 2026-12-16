@@ -50,6 +50,12 @@ A comprehensive nutrition tracking application with BMI calculation, calorie log
 - Quick actions for common tasks
 - Responsive grid layout
 
+### Authentication
+- Email/password sign-up and sign-in page (`/login`)
+- bcrypt password hashing with JWT access tokens
+- Refresh-token rotation with server-side revocation (logout)
+- Protected API routes via Bearer-token middleware
+
 ## 🛠 Tech Stack
 
 ### Frontend
@@ -78,6 +84,7 @@ A comprehensive nutrition tracking application with BMI calculation, calorie log
 bmi-calorie-tracker/
 ├── src/
 │   ├── components/
+│   │   ├── Login.tsx               # Sign in / sign up page
 │   │   └── unified/          # Mobile-first React components
 │   │       ├── UnifiedLayout.tsx      # Main layout with tab navigation
 │   │       ├── Dashboard.tsx          # User dashboard with profile
@@ -113,13 +120,23 @@ bmi-calorie-tracker/
 
 1. **Clone the repository:**
 ```bash
-git clone https://github.com/your-username/bmi-calorie-tracker.git
+git clone https://github.com/abodoraib/bmi-calorie-tracker.git
 cd bmi-calorie-tracker
 ```
 
-2. **Install dependencies:**
+2. **Install dependencies** (requires Node.js ≥ 20.19):
 ```bash
 npm install
+```
+
+3. **Configure environment (optional — defaults work locally):**
+```bash
+cp .env.example .env
+```
+The app ships with a pre-populated SQLite database (`dev.db`). If the
+Prisma client is missing after install, regenerate it:
+```bash
+npx prisma generate
 ```
 
 ## 🏃 Running the Application
